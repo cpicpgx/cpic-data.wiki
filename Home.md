@@ -1,3 +1,265 @@
-Welcome to the CPIC DB & API wiki!
+Welcome to the CPIC Database & API wiki. This document contains details about the components that comprise the Clinical 
+Pharmacogenetics Implementation Consortium (CPIC) database. These components can be accessed from database exports for 
+by querying the CPIC API.
 
-This is a placeholder until the content is ready.
+## Overview
+
+The basis of this system is a [PostgreSQL database](https://www.postgresql.org/). We chose PostgreSQL because it is 
+widely supported, easily installed, and comes with many useful features. This database needs to be accessible to others 
+and robust enough to support the work of the CPIC curators.
+
+We expose the data through a RESTful API. We chose the [PostgREST API](https://postgrest.org) tool. This tool provides 
+many useful API features with minimal development time. It also strongly encourages documentation and logic to remain in the 
+database instead of the API layer. This means people who want to run the CPIC database locally will have as much data 
+as possible.
+
+The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v7.0.0/api.html) 
+to learn how to filter results and filter the shape of the response.
+
+Below is a diagram of the major parts of the CPIC data model. These parts will be explained in the next section of this 
+document.
+
+![Data Model Diagram](DataModel.png)
+
+Detailed documentation of the tables and properties can be found at 
+[https://data.cpicpgx.org/](https://data.cpicpgx.org/). PostgREST generates the documentation as a JSON document from data in the database.
+We use Swagger UI to display the JSON documentation in a nice UI via the web.
+
+
+## Models
+
+### Gene
+
+This model represents a human gene and is in the table `gene`. It includes properties that are specific to the gene 
+like references to other data sources such as NCBI, HGNC, and Ensembl.
+
+The primary key for a Gene is the `symbol` property. This is the official HGNC symbol for that gene.
+
+The presence of a gene in this model does NOT guarantee that a CPIC guideline exists for that gene.
+
+As an example, here's how you would get information about CYP2D6.
+
+```sql
+select * from gene where symbol='CYP2D6';
+```
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/gene?symbol=eq.CYP2D6'
+```
+
+### Drug
+
+This model represents a drug referenced somewhere in the data model. This is the `drug` table in the database. This 
+table includes references to other drug data sources like ATC, RxNorm, and UMLS.
+
+The primary key for a Drug is the `drugid` property. The value of this property is in the form "source:id". For 
+example: `RxNorm:2670` for codeine. We attempt to use RxNorm as the primary key for most drugs, but some CPIC drug 
+entities don't have equivalent values in RxNorm. Those entities will use some other resource. 
+
+The `flowChart` property of the Drug model is a URL where the flowchart diagram image can be found.
+
+The presence of a drug in this model does NOT guarantee that a CPIC guideline exists for that drug. 
+
+As an example, here's how you would get information about codeine.
+
+```sql
+select * from drug where name='codeine';
+```
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/drug?name=eq.codeine'
+```
+
+### Allele
+
+This model represents a named allele of a Gene (e.g. "*2"). It is split into two tables, the `allele` table and the `allele_definition`
+table. We split this model to avoid duplicating definition data for alleles that differ only on copy number.
+
+For example, the alleles "CYP2D6\*2", "CYP2D6\*2x2", and "CYP2D6\*2≥3" are all defined by the same SNPs but differ in the 
+copy number of the CYP2D6 Gene. Those will be 3 different rows in the `allele` table that all refer to the same row in 
+the `allele_definition` table.
+
+The `allele_definition` table links to the `allele_locaton_value` table. This contains the specific variant alleles
+used to define the named allele and a reference to the locations that allele appears on sequences. The table that holds 
+the location data is called `sequence_location`.
+
+Here's how to get a list of all alleles for CYP2D6 including copy number alleles.
+
+```sql
+select * from allele where genesymbol='CYP2D6';
+```
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/allele?genesymbol=eq.CYP2D6'
+```
+
+To get the definition data for CYP2D6\*3 you must join the `allele_definition` to the table `allele_location_value` 
+which specifies the variants used to define that allele and then join that to `sequence_location` to get information on 
+the the locations (like dbSNP ID). 
+
+```sql
+select d.genesymbol, d.name, sl.dbsnpid, alv.variantallele
+from allele_definition d
+join allele_location_value alv on d.id = alv.alleledefinitionid
+join sequence_location sl on alv.locationid = sl.id
+where d.genesymbol='CYP2D6' and d.name='*3';
+```
+
+An equivalent call to the API would be:
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/allele_definition?genesymbol=eq.CYP2D6&select=*,%20allele_location_value(*,%20sequence_location(*))&name=eq.*3&order=name'
+```
+
+### Guideline
+
+This model represents a logical "guideline" published by CPIC. This data is in the `guideline` table. A single 
+"guideline" in this model encompasses the original publication of the guideline plus any subsequent update publications. 
+
+To get a list of all CPIC guidelines:
+
+```sql
+select * from guideline;
+```  
+
+An example of querying the API for the thiopurines guideline and all publications for that guideline:
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/guideline?select=*,publication(title,pmid,year)&name=eq.TPMT,%20NUDT15%20and%20Thiopurines'
+```
+
+### Publication
+
+The publication model represents published literature, typically with a reference to PubMed. This table will include information 
+about publications used in different contexts in the CPIC database. This table is _not_ exclusively publications by CPIC or 
+CPIC curators. It will include guideline publications, but it will also include information about publications used as 
+references when assigning allele function, for example.
+
+To list all guideline publications:
+
+```sql
+select * from publication where guidelineid is not null;
+``` 
+
+The equivalent API request would be:
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/publication?guidelineid=not.is.null'
+```
+
+### Recommendation
+
+The recommendation table contains implications, recommendations, comments, and other information published in CPIC 
+guidelines (typically, "Table 2" of the guideline publication). The rows in this table will reference the guideline 
+that they originate from with the `guidelineid` property. The recommendations will also reference the specific drug they 
+apply to with the `drugid` column.
+
+Recommendations use one or more genes to give specific information. The `phenotypes` and `activity_score` columns 
+indicate the phenotype or score that the recommendation applies to. You should use either `phenotypes` or 
+`activity_score` to lookup a recommendation, not both. To know which to use, look in the `genes` table for the 
+`lookupMethod` property to know how recommendations for that particular gene should be queried.
+
+Some recommendations can also exist for different populations. Check the `population` column to ensure you're using the 
+recommendation for the applicable population.
+
+As an example, here's how you would find the recommendation for voriconazole in the pediatrics population with a 
+"Normal Metabolizer" phenotype.
+
+```sql
+select * from recommendation where phenotypes='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
+```
+
+The equivalent API call would be:
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=eq.RxNorm:121243&phenotypes=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
+```
+
+### Test Alert
+
+The test alert table has example text for specific gene activity scores or phenotypes for a specific drug. Just like the 
+recommendation table in the previous section, this table also includes population-specific rows. Again, the specific 
+alerts should be queried by phenotype or activity score depending on what the `lookupMethod` in the `gene` table 
+specifies for the gene (or genes) used in the test alert.
+
+The example for `test_alerts` can use the same options as the previous recommendation example.
+
+```sql
+select * from test_alerts where phenotype='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
+```
+
+The equivalent API call would be:
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/test_alerts?drugid=eq.RxNorm:121243&phenotype=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
+```
+
+### Gene Phenotypes and Diplotypes
+
+Gene phenotype information exists in the `gene_phenotype`, `phenotype_function`, and `phenotype_diplotype` tables. The 
+three tables represent the three levels of specificity for phenotypic information. A gene phenotype (e.g. "Poor Metabolizer") 
+found in the `gene_phenotype` table can be applicable to multiple function combinations or activity scores.
+
+The `gene_phenotype` table also includes EHR priority and example consultation text, if it has been part of a published 
+guideline.
+
+The `phenotype_function` table tracks function combinations or activity scores that are assigned to the phenotypes in 
+`gene_phenotype`. For example, a row with two "No Function" alleles in the `phenotype_function` table may map to a 
+"Poor Metabolizer" row in the `gene_phenotype` table.
+
+The `phenotype_diplotype` table takes it even further and maps the function pairs to specific diplotypes. For example, a 
+row for "CYP2C19 \*2/\*4" in the `phenotype_diplotype` table will map to two "No Function" alleles in the 
+`phenotype_function` table which will then map to a "Poor Metabolizer" phenotype in the `gene_phenotype` table.
+
+For example, to see all possible phenotypes for CYP2C19
+
+```sql
+select * from gene_phenotype g where genesymbol='CYP2C19';
+```
+
+The equivalent API call would be
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/gene_phenotype?genesymbol=eq.CYP2C19'
+```
+
+An example of looking up the phenotype by activity score instead of by function. This query finds the CYP2C19 phenotype 
+when one allele gets a score of "0" and one allele gets a score of "0.5".  
+
+```sql
+select g.genesymbol, g.phenotype, pf.*
+from gene_phenotype g
+    join phenotype_function pf on g.id = pf.phenotypeid
+where genesymbol='CYP2C9' and functionkey='{"0": 1, "0.5": 1}';
+```
+
+The data that comes from joining these three tables together can be tricky to express via the API. The `diplotype_view` 
+view helps solve this problem. It's a pre-joined view of all three tables with a subset of the most relevant columns. 
+You can query by gene and diplotype to get the function information and phenotype information. This can be especially 
+useful when you have a diplotype and want to look up recommendation data which is keyed by phenotype.
+
+For example, here's how you would query for data on UGT1A1 \*27/\*80.
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/diplotype_view?genesymbol=eq.UGT1A1&diplotype=eq.*27/*80'
+```
+
+### Pair
+
+The `pair` table lists gene-drug pairs that are tracked by CPIC. Each pair is assinged a CPIC level and tracks 
+information about FDA drug label testing recommendations and PharmGKB clinical annotation levels. These paris can also 
+optionally be related to guidelines.
+
+For example, here's how to query all "A"-level pairs with the drug name, which is not included in the pair table but 
+can be gathered by joining to the `drug` table.
+
+```sql
+select d.name, * from pair p join drug d on p.drugid = d.drugid where level='A';
+```
+
+Similar to the phenotype data view, the `gene_drug_pair` view can be queried from the API to make it easier to include 
+drug name to the `pair` table. Here's how you would do the previous SQL query on the API 
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/gene_drug_pair?level=eq.A'
+```
