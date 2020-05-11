@@ -263,3 +263,34 @@ drug name to the `pair` table. Here's how you would do the previous SQL query on
 ```shell script
 curl --location --request GET 'https://api.cpicpgx.org/v1/gene_drug_pair?level=eq.A'
 ```
+
+
+### Allele Frequency
+
+Allele frequency data is mainly in the `allele_frequency` table. This table has a foreign key reference off to the 
+previously mentioned `allele` table and another foreign key reference to a `population` table. Each row in 
+`allele_frequency` is unique to an allele and population combination. The population data contains a descriptive name 
+for the population (column `population`) but also a higher-level grouping (column `ethnicity`). The rows in `population` 
+are unique to a given `publication` but they may share population and ethnicity descriptions with other publications.
+
+The `allele_frequency` table stores frequency data in two columns `frequency` and `label`. The `frequency` column is the 
+numerical representation of the frequency and suitable for aggregation or mathematical analysis. The `label` column is 
+the way the source document specified the frequency and, thus, is suitable for reporting for human legibility.
+
+The `allele_frequency` table will not have data on reference alleles (e.g. `*1`) since studies, typically, do not 
+directly test for it.
+
+There is also a view called `population_frequency_view`. This view joins the `allele`, `allele_frequency`, and 
+`population` tables while doing some summary statistics like "weighted average". This view groups the populations into 
+their `ethnicity` values which is typical for most reporting.
+
+As an example, here's how you could use the `population_frequency_view` to find all allele-ethnicity combinations for 
+CYP2C9 that have an average weighted frequency greater than 0.01.  
+
+```sql
+select * from population_frequency_view where genesymbol='CYP2C9' and freq_weighted_avg>0.01;
+```
+
+```shell script
+curl --location --request GET 'https://api.cpicpgx.org/v1/population_frequency_view?genesymbol=eq.CYP2C9&freq_weighted_avg=gt.0.01'
+```
