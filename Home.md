@@ -13,7 +13,7 @@ many useful API features with minimal development time. It also strongly encoura
 database instead of the API layer. This means people who want to run the CPIC database locally will have as much data 
 as possible.
 
-The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v7.0.0/api.html) 
+The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v6.0/api.html) 
 to learn how to filter results and filter the shape of the response.
 
 Below is a diagram of the major parts of the CPIC data model. These parts will be explained in the next section of this 
