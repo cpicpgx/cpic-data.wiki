@@ -26,6 +26,32 @@ Detailed documentation of the tables and properties can be found at
 We use Swagger UI to display the JSON documentation in a nice UI via the web.
 
 
+## Importing CPIC data to your database
+
+This section applies to people who want to run the CPIC database on their own infrastructure. You can skip this if you 
+only plan to access CPIC data via the API.
+
+This section assumes you've downloaded a DB export from the [Releases page](https://github.com/cpicpgx/cpic-data/releases)
+and that you're running a PostgreSQL database locally with superuser access. Read the PostgreSQL docs for details on 
+running imports in other situations.
+
+Every DB export in every release includes all table definitions and data. Once you complete the import, it's ready to be 
+used. Here's an example of an import:
+
+```shell script
+createdb cpic
+gzip -c -d cpic_db_export.sql.gz | psql cpic
+```
+
+If you want to use a new export of the CPIC DB, I would recommend dropping the current DB and starting fresh:
+
+```shell script
+dropdb cpic
+createdb cpic
+gzip -c -d cpic_db_some_newer_export.sql.gz | psql cpic
+```
+
+
 ## Models
 
 ### Gene
