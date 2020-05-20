@@ -8,22 +8,13 @@ The basis of this system is a [PostgreSQL database](https://www.postgresql.org/)
 widely supported, easily installed, and comes with many useful features. This database needs to be accessible to others 
 and robust enough to support the work of the CPIC curators.
 
-We expose the data through a RESTful API. We chose the [PostgREST API](https://postgrest.org) tool. This tool provides 
-many useful API features with minimal development time. It also strongly encourages documentation and logic to remain in the 
-database instead of the API layer. This means people who want to run the CPIC database locally will have as much data 
-as possible.
-
-The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v6.0/api.html) 
-to learn how to filter results and filter the shape of the response.
-
 Below is a diagram of the major parts of the CPIC data model. These parts will be explained in the next section of this 
 document.
 
 ![Data Model Diagram](DataModel.png)
 
-Detailed documentation of the tables and properties can be found at 
-[https://data.cpicpgx.org/](https://data.cpicpgx.org/). PostgREST generates the documentation as a JSON document from data in the database.
-We use Swagger UI to display the JSON documentation in a nice UI via the web.
+Detailed documentation of the tables and properties can be found as comments in the PostgreSQL database or via 
+[OpenAPI docs for the API](https://api.cpicpgx.org/).
 
 
 ## Importing CPIC data to your database
@@ -50,6 +41,20 @@ dropdb cpic
 createdb cpic
 gzip -c -d cpic_db_some_newer_export.sql.gz | psql cpic
 ```
+
+
+## Using the API
+
+We expose the data through a RESTful API. We chose the [PostgREST API](https://postgrest.org) tool. This tool provides 
+many useful API features with minimal development time. It also strongly encourages documentation and logic to remain in the 
+database instead of the API layer.
+
+The API documentation is at [https://api.cpicpgx.org](https://api.cpicpgx.org). 
+
+The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v6.0/api.html) 
+to learn how to filter results and filter the shape of the response. We published a 
+[Postman Collection of example API requests](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest) to 
+help you see some ways to use the API. 
 
 
 ## Models
