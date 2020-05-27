@@ -23,8 +23,9 @@ This section applies to people who want to run the CPIC database on their own in
 only plan to access CPIC data via the API.
 
 This section assumes you've downloaded a DB export from the [Releases page](https://github.com/cpicpgx/cpic-data/releases)
-and that you're running a PostgreSQL database locally with superuser access. Read the PostgreSQL docs for details on 
-running imports in other situations.
+and that you're running a PostgreSQL v11+ database locally with superuser access. Read the 
+[PostgreSQL docs](https://www.postgresql.org/docs/current/index.html) for details on running imports in other 
+situations.
 
 Every DB export in every release includes all table definitions and data. Once you complete the import, it's ready to be 
 used. Here's an example of an import:
