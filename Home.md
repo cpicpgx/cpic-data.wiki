@@ -214,16 +214,16 @@ recommendation table in the previous section, this table also includes populatio
 alerts should be queried by phenotype or activity score depending on what the `lookupMethod` in the `gene` table 
 specifies for the gene (or genes) used in the test alert.
 
-The example for `test_alerts` can use the same options as the previous recommendation example.
+The example for `test_alert` can use the same options as the previous recommendation example.
 
 ```sql
-select * from test_alerts where phenotype='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
+select * from test_alert where phenotype='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
 ```
 
 The equivalent API call would be:
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/test_alerts?drugid=eq.RxNorm:121243&phenotype=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
+curl --location --request GET 'https://api.cpicpgx.org/v1/test_alert?drugid=eq.RxNorm:121243&phenotype=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
 ```
 
 ### Gene Phenotypes and Diplotypes
