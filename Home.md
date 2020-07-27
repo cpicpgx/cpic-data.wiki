@@ -184,27 +184,44 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/publication?guidelinei
 The recommendation table contains implications, recommendations, comments, and other information published in CPIC 
 guidelines (typically, "Table 2" of the guideline publication). The rows in this table will reference the guideline 
 that they originate from with the `guidelineid` property. The recommendations will also reference the specific drug they 
-apply to with the `drugid` column.
+apply to with the `drugid` column. Some guidelines may have different recommendations for people in different 
+populations so a `population` column exists to differentiate those. Populations can indicate age groups like pediatric 
+population or people who are on particular drug therapies.
 
-Recommendations use one or more genes to give specific information. The `phenotypes` and `activity_score` columns 
-indicate the phenotype or score that the recommendation applies to. You should use either `phenotypes` or 
-`activity_score` to lookup a recommendation, not both. To know which to use, look in the `genes` table for the 
-`lookupMethod` property to know how recommendations for that particular gene should be queried.
+Generally, to get a guaranteed-unique recommendation the lookup query must specify:
 
-Some recommendations can also exist for different populations. Check the `population` column to ensure you're using the 
-recommendation for the applicable population.
+- drug
+- population
+- gene lookup key (described below)
+
+Recommendations use one or more genes to give specific information. Different genes can use different methods for 
+matching to recommendations. The currently supported methods for gene-recommendation matches are by phenotype, by 
+activity score, or by allele status. You can find the lookup method for a gene by reading the `lookupmethod` column of 
+the 'gene' table.
+
+Phenotype lookup maps a pair of allele functions to a metabolizer phenotype (e.g. "Poor Metabolizer"). This is 
+represented in the `phenotypes` column. Activity score maps pairs of allele functions to numerical descriptions instead 
+of a "metabolizer" text. This is represented in the `activity_score` column. Allele status indicates the presence of 
+particular alleles in a gene and does not use any indication of allele function or metabilization. This is indicated in 
+the `allele_status` column.   
+
+This leads to a problem for guidelines that use more than one gene which have different lookup methods. You would have 
+to look in different columns for different guidelines in order to match known gene statuses to recommendations. To make 
+this use case slightly easier, we added a `lookup_key` column which combines all gene statuses regardless of whether 
+they use phenotype, activity score, or allele status. This gives one value that can consistently be used for 
+recommendation lookups.
 
 As an example, here's how you would find the recommendation for voriconazole in the pediatrics population with a 
 "Normal Metabolizer" phenotype.
 
 ```sql
-select * from recommendation where phenotypes='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
+select * from recommendation where lookup_key='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
 ```
 
 The equivalent API call would be:
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=eq.RxNorm:121243&phenotypes=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
+curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=eq.RxNorm:121243&lookup_key=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
 ```
 
 ### Test Alert
