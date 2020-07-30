@@ -279,10 +279,10 @@ when one allele gets a score of "0" and one allele gets a score of "0.5".
 select g.genesymbol, g.phenotype, pf.*
 from gene_phenotype g
     join phenotype_function pf on g.id = pf.phenotypeid
-where genesymbol='CYP2C9' and functionkey='{"0": 1, "0.5": 1}';
+where genesymbol='CYP2C9' and lookupkey='{"0": 1, "0.5": 1}';
 ```
 
-The data that comes from joining these three tables together can be tricky to express via the API. The `diplotype_view` 
+The data that comes from joining these three tables together can be tricky to express via the API. The `diplotype` 
 view helps solve this problem. It's a pre-joined view of all three tables with a subset of the most relevant columns. 
 You can query by gene and diplotype to get the function information and phenotype information. This can be especially 
 useful when you have a diplotype and want to look up recommendation data which is keyed by phenotype.
@@ -290,7 +290,7 @@ useful when you have a diplotype and want to look up recommendation data which i
 For example, here's how you would query for data on UGT1A1 \*27/\*80.
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/diplotype_view?genesymbol=eq.UGT1A1&diplotype=eq.*27/*80'
+curl --location --request GET 'https://api.cpicpgx.org/v1/diplotype?genesymbol=eq.UGT1A1&diplotype=eq.*27/*80'
 ```
 
 ### Pair
