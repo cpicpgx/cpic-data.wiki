@@ -218,13 +218,13 @@ the 'gene' table.
 
 Phenotype lookup maps a pair of allele functions to a metabolizer phenotype (e.g. "Poor Metabolizer"). This is 
 represented in the `phenotypes` column. Activity score maps pairs of allele functions to numerical descriptions instead 
-of a "metabolizer" text. This is represented in the `activity_score` column. Allele status indicates the presence of 
+of a "metabolizer" text. This is represented in the `activityScore` column. Allele status indicates the presence of 
 particular alleles in a gene and does not use any indication of allele function or metabilization. This is indicated in 
 the `allele_status` column.   
 
 This leads to a problem for guidelines that use more than one gene which have different lookup methods. You would have 
 to look in different columns for different guidelines in order to match known gene statuses to recommendations. To make 
-this use case slightly easier, we added a `lookup_key` column which combines all gene statuses regardless of whether 
+this use case slightly easier, we added a `lookupKey` column which combines all gene statuses regardless of whether 
 they use phenotype, activity score, or allele status. This gives one value that can consistently be used for 
 recommendation lookups.
 
@@ -232,13 +232,13 @@ As an example, here's how you would find the recommendation for voriconazole in 
 "Normal Metabolizer" phenotype.
 
 ```sql
-select * from recommendation where lookup_key='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
+select * from recommendation where lookupKey='{"CYP2C19": "Poor Metabolizer"}' and drugid='RxNorm:121243' and population='pediatrics';
 ```
 
 The equivalent API call would be:
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=eq.RxNorm:121243&lookup_key=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
+curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=eq.RxNorm:121243&lookupKey=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
 ```
 
 ### Test Alert
