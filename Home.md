@@ -1,6 +1,16 @@
-Welcome to the CPIC Database & API wiki. This document contains details about the components that comprise the Clinical 
-Pharmacogenetics Implementation Consortium (CPIC) database. These components can be accessed from database exports for 
-by querying the CPIC API.
+Welcome to the CPIC Data repository. This document contains details about the components that comprise the [Clinical 
+Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database.
+
+## Quick Links
+
+- [API - Quick Start Examples (Postman)](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest)
+- [API - Complete Documentation (OpenAPI Docs)](https://api.cpicpgx.org/)
+- [Database - Latest Export](https://github.com/cpicpgx/cpic-data/releases/latest)
+
+
+- [Using the API](#using-the-api)
+- [Using the database exports](#using-the-database-exports)
+
 
 ## Overview
 
@@ -17,7 +27,21 @@ Detailed documentation of the tables and properties can be found as comments in 
 [OpenAPI docs for the API](https://api.cpicpgx.org/).
 
 
-## Importing CPIC data to your database
+## Using the API
+
+We expose the data through a RESTful API. We chose the [PostgREST API](https://postgrest.org) tool. This tool provides 
+many useful API features with minimal development time. It also strongly encourages documentation and logic to remain in the 
+database instead of the API layer.
+
+The API documentation is at [https://api.cpicpgx.org](https://api.cpicpgx.org). 
+
+The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v6.0/api.html) 
+to learn how to filter results and filter the shape of the response. We published a 
+[Postman Collection of example API requests](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest) to 
+help you see some ways to use the API. 
+
+
+## Using the database exports
 
 This section applies to people who want to run the CPIC database on their own infrastructure. You can skip this if you 
 only plan to access CPIC data via the API.
@@ -44,21 +68,14 @@ gzip -c -d cpic_db_some_newer_export.sql.gz | psql cpic
 ```
 
 
-## Using the API
+## Data Models
 
-We expose the data through a RESTful API. We chose the [PostgREST API](https://postgrest.org) tool. This tool provides 
-many useful API features with minimal development time. It also strongly encourages documentation and logic to remain in the 
-database instead of the API layer.
+CPIC data consists of relationships between different concepts. For example, things like drugs, test alerts, and allele 
+definitions are all concepts. Each of those concepts is turned into a "data model". A data model typically is a table in 
+the database (but some concepts may require more complex multi-table definition). Each table can be queried through the 
+API or in the database, and some may even be combined to get more complex information.
 
-The API documentation is at [https://api.cpicpgx.org](https://api.cpicpgx.org). 
-
-The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v6.0/api.html) 
-to learn how to filter results and filter the shape of the response. We published a 
-[Postman Collection of example API requests](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest) to 
-help you see some ways to use the API. 
-
-
-## Models
+The following is a description of the different data models currently defined in by CPIC Data.    
 
 ### Gene
 
