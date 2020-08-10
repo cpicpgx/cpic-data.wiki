@@ -12,6 +12,26 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
 - [Using the database exports](#using-the-database-exports)
 
 
+## Table of Contents
+<!-- toc -->
+
+- [Overview](#overview)
+- [Using the API](#using-the-api)
+- [Using the database exports](#using-the-database-exports)
+- [Data Models](#data-models)
+  * [Gene](#gene)
+  * [Drug](#drug)
+  * [Allele](#allele)
+  * [Guideline](#guideline)
+  * [Publication](#publication)
+  * [Recommendation](#recommendation)
+  * [Test Alert](#test-alert)
+  * [Gene Phenotypes and Diplotypes](#gene-phenotypes-and-diplotypes)
+  * [Pair](#pair)
+  * [Allele Frequency](#allele-frequency)
+
+<!-- tocstop -->
+
 ## Overview
 
 The basis of this system is a [PostgreSQL database](https://www.postgresql.org/). We chose PostgreSQL because it is 
@@ -38,7 +58,10 @@ The API documentation is at [https://api.cpicpgx.org](https://api.cpicpgx.org).
 The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v6.0/api.html) 
 to learn how to filter results and filter the shape of the response. We published a 
 [Postman Collection of example API requests](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest) to 
-help you see some ways to use the API. 
+help you see some ways to use the API.
+
+The default format for API responses is JSON. However, PostgREST has built-in support for responding to any request in 
+CSV format. Use the `Accept` HTTP header with a value of `text/csv`. 
 
 
 ## Using the database exports
@@ -79,6 +102,9 @@ The following is a description of the different data models currently defined in
 
 ### Gene
 
+- table: `gene`
+- API endpoint: `/gene`
+
 This model represents a human gene and is in the table `gene`. It includes properties that are specific to the gene 
 like references to other data sources such as NCBI, HGNC, and Ensembl.
 
@@ -97,6 +123,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/gene?symbol=eq.CYP2D6'
 ```
 
 ### Drug
+
+- table: `drug`
+- API endpoint: `/drug`
 
 This model represents a drug referenced somewhere in the data model. This is the `drug` table in the database. This 
 table includes references to other drug data sources like ATC, RxNorm, and UMLS.
@@ -120,6 +149,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/drug?name=eq.codeine'
 ```
 
 ### Allele
+
+- tables: `allele`, `allele_definition` 
+- API endpoint: `/allele`, `/allele_definition`
 
 This model represents a named allele of a Gene (e.g. "*2"). It is split into two tables, the `allele` table and the `allele_definition`
 table. We split this model to avoid duplicating definition data for alleles that differ only on copy number.
@@ -162,6 +194,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/allele_definition?gene
 
 ### Guideline
 
+- table: `guideline`
+- API endpoint: `/guideline`
+
 This model represents a logical "guideline" published by CPIC. This data is in the `guideline` table. A single 
 "guideline" in this model encompasses the original publication of the guideline plus any subsequent update publications. 
 
@@ -178,6 +213,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/guideline?select=*,pub
 ```
 
 ### Publication
+
+- table: `publication`
+- API endpoint: `/publication`
 
 The publication model represents published literature, typically with a reference to PubMed. This table will include information 
 about publications used in different contexts in the CPIC database. This table is _not_ exclusively publications by CPIC or 
@@ -197,6 +235,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/publication?guidelinei
 ```
 
 ### Recommendation
+
+- table: `recommendation`
+- API endpoint: `/recommendation`
 
 The recommendation table contains implications, recommendations, comments, and other information published in CPIC 
 guidelines (typically, "Table 2" of the guideline publication). The rows in this table will reference the guideline 
@@ -243,6 +284,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=
 
 ### Test Alert
 
+- table: `test_alert`
+- API endpoint: `/test_alert`
+
 The test alert table has example text for specific gene activity scores or phenotypes for a specific drug. Just like the 
 recommendation table in the previous section, this table also includes population-specific rows. Again, the specific 
 alerts should be queried by phenotype or activity score depending on what the `lookupMethod` in the `gene` table 
@@ -262,16 +306,19 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/test_alert?drugid=eq.R
 
 ### Gene Phenotypes and Diplotypes
 
+- tables: `gene_phenotype` and `diplotype`
+- API endpoint: `/gene_phenotype` and `/diplotype`
+
 Gene phenotype information exists in the `gene_phenotype`, `phenotype_function`, and `phenotype_diplotype` tables. The 
 three tables represent the three levels of specificity for phenotypic information. A gene phenotype (e.g. "Poor Metabolizer") 
 found in the `gene_phenotype` table can be applicable to multiple function combinations or activity scores.
 
-The `gene_phenotype` table also includes EHR priority and example consultation text, if it has been part of a published 
+The `gene_phenotype` table includes EHR priority and example consultation text, if it has been part of a published 
 guideline.
 
-The `phenotype_function` table tracks function combinations or activity scores that are assigned to the phenotypes in 
-`gene_phenotype`. For example, a row with two "No Function" alleles in the `phenotype_function` table may map to a 
-"Poor Metabolizer" row in the `gene_phenotype` table.
+The `phenotype_function` table tracks function combinations, activity scores, or allele presence that are assigned to 
+the phenotypes in `gene_phenotype`. For example, a row with two "No Function" alleles in the `phenotype_function` table 
+may map to a "Poor Metabolizer" row in the `gene_phenotype` table.
 
 The `phenotype_diplotype` table takes it even further and maps the function pairs to specific diplotypes. For example, a 
 row for "CYP2C19 \*2/\*4" in the `phenotype_diplotype` table will map to two "No Function" alleles in the 
@@ -312,6 +359,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/diplotype?genesymbol=e
 
 ### Pair
 
+- table: `pair`
+- API endpoint: `/pair`
+
 The `pair` table lists gene-drug pairs that are tracked by CPIC. Each pair is assinged a CPIC level and tracks 
 information about FDA drug label testing recommendations and PharmGKB clinical annotation levels. These paris can also 
 optionally be related to guidelines.
@@ -332,6 +382,9 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/gene_drug_pair?level=e
 
 
 ### Allele Frequency
+
+- tables: `population_frequency_view`
+- API endpoint: `/population_frequency_view`
 
 Allele frequency data is mainly in the `allele_frequency` table. This table has a foreign key reference off to the 
 previously mentioned `allele` table and another foreign key reference to a `population` table. Each row in 
