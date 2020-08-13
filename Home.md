@@ -38,7 +38,7 @@ The basis of this system is a [PostgreSQL database](https://www.postgresql.org/)
 widely supported, easily installed, and comes with many useful features. This database needs to be accessible to others 
 and robust enough to support the work of the CPIC curators.
 
-Below is a diagram of the major parts of the CPIC data model. These parts will be explained in the next section of this 
+Below is a diagram of the major parts of the CPIC data model. These parts will be explained in the [Data Models section](#data-models) of this 
 document.
 
 ![Data Model Diagram](DataModel.png)
@@ -49,19 +49,21 @@ Detailed documentation of the tables and properties can be found as comments in 
 
 ## Using the API
 
-We expose the data through a RESTful API. We chose the [PostgREST API](https://postgrest.org) tool. This tool provides 
-many useful API features with minimal development time. It also strongly encourages documentation and logic to remain in the 
-database instead of the API layer.
+One method for getting CPIC data is through a RESTful API.
 
-The API documentation is at [https://api.cpicpgx.org](https://api.cpicpgx.org). 
+The full, detailed API documentation is at [https://api.cpicpgx.org](https://api.cpicpgx.org).
 
-The PostgREST system has a particular syntax for filtering results from the API. Please read the [PostgREST documentation](http://postgrest.org/en/v6.0/api.html) 
-to learn how to filter results and filter the shape of the response. We published a 
-[Postman Collection of example API requests](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest) to 
+We also created a [collection of example API requests](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest) to 
 help you see some ways to use the API.
 
-The default format for API responses is JSON. However, PostgREST has built-in support for responding to any request in 
-CSV format. Use the `Accept` HTTP header with a value of `text/csv`. 
+This API is a [PostgREST API server](https://postgrest.org). This server provides many useful API features with minimal
+development time. It also strongly encourages documentation and logic to remain in the database instead of the API
+layer. One thing to keep in mind is that the PostgREST system has a particular syntax for querying results from the API.
+Please read the [PostgREST documentation](http://postgrest.org/en/v7.0.0/api.html) to learn how to filter results and
+filter the shape of the response.
+
+The default format for API responses is JSON. However, PostgREST has built-in support for [responding to any request in 
+CSV format](http://postgrest.org/en/v7.0.0/api.html#response-format). Use the `Accept` HTTP header with a value of `text/csv`. 
 
 
 ## Using the database exports
@@ -69,26 +71,20 @@ CSV format. Use the `Accept` HTTP header with a value of `text/csv`.
 This section applies to people who want to run the CPIC database on their own infrastructure. You can skip this if you 
 only plan to access CPIC data via the API.
 
-This section assumes you've downloaded a DB export from the [Releases page](https://github.com/cpicpgx/cpic-data/releases)
-and that you're running a PostgreSQL v11+ database locally with superuser access. Read the 
+DB exports are available on the [Releases page](https://github.com/cpicpgx/cpic-data/releases). If you want to import a
+copy of the database you should run a PostgreSQL v11+ database an. Read the 
 [PostgreSQL docs](https://www.postgresql.org/docs/current/index.html) for details on running imports in other 
 situations.
 
-Every DB export in every release includes all table definitions and data. Once you complete the import, it's ready to be 
+Every DB export in every release includes all table definitions and data. The export script will create a `cpic` schema
+and put all tables, views, and functions in it. Once you complete the import, it's ready to be 
 used. Here's an example of an import:
 
 ```shell script
-createdb cpic
-gzip -c -d cpic_db_export.sql.gz | psql cpic
+gzip -c -d cpic_db_export.sql.gz | psql your_db_name
 ```
 
-If you want to use a new export of the CPIC DB, I would recommend dropping the current DB and starting fresh:
-
-```shell script
-dropdb cpic
-createdb cpic
-gzip -c -d cpic_db_some_newer_export.sql.gz | psql cpic
-```
+You can create a new database to hold this data with the `createdb` command or import it into an existing database.
 
 
 ## Data Models
