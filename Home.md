@@ -7,15 +7,13 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
 - [API - Complete Documentation (OpenAPI Docs)](https://api.cpicpgx.org/)
 - [Database - Latest Export](https://github.com/cpicpgx/cpic-data/releases/latest)
 
-
-- [Using the API](#using-the-api)
-- [Using the database exports](#using-the-database-exports)
-
-
 ## Table of Contents
+
 <!-- toc -->
 
 - [Overview](#overview)
+  * [License & Citation](#license--citation)
+  * [Technical Overview](#technical-overview)
 - [Using the API](#using-the-api)
 - [Using the database exports](#using-the-database-exports)
 - [Data Models](#data-models)
@@ -34,6 +32,16 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
 
 ## Overview
 
+This is a relational database of peer-reviewed, evidence-based, and detailed gene/drug clinical practice guidelines 
+sourced from [CPIC guideline publications](https://cpicpgx.org/guidelines/) and related sources. This information is 
+maintained by CPIC staff and subject to changes over time.
+
+### License & Citation
+
+Information about [licensing and citation](https://cpicpgx.org/license/) can be found on the [main CPIC website](https://cpicpgx.org/license/).
+
+### Technical Overview
+
 The basis of this system is a [PostgreSQL database](https://www.postgresql.org/). We chose PostgreSQL because it is 
 widely supported, easily installed, and comes with many useful features. This database needs to be accessible to others 
 and robust enough to support the work of the CPIC curators.
@@ -43,7 +51,7 @@ document.
 
 ![Data Model Diagram](DataModel.png)
 
-Detailed documentation of the tables and properties can be found as comments in the PostgreSQL database or via 
+Documentation of the tables and properties can be found as comments in the PostgreSQL database or via 
 [OpenAPI docs for the API](https://api.cpicpgx.org/).
 
 
@@ -72,9 +80,9 @@ This section applies to people who want to run the CPIC database on their own in
 only plan to access CPIC data via the API.
 
 DB exports are available on the [Releases page](https://github.com/cpicpgx/cpic-data/releases). If you want to import a
-copy of the database you should run a PostgreSQL v11+ database an. Read the 
+copy of the database you should use a PostgreSQL v11+ database. Read the 
 [PostgreSQL docs](https://www.postgresql.org/docs/current/index.html) for details on running imports in other 
-situations.
+version environments.
 
 Every DB export in every release includes all table definitions and data. The export script will create a `cpic` schema
 and put all tables, views, and functions in it. Once you complete the import, it's ready to be 
@@ -123,8 +131,8 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/gene?symbol=eq.CYP2D6'
 - table: `drug`
 - API endpoint: `/drug`
 
-This model represents a drug referenced somewhere in the data model. This is the `drug` table in the database. This 
-table includes references to other drug data sources like ATC, RxNorm, and UMLS.
+The "drug" model represents a drug referenced somewhere in the data model. It includes references to other drug data 
+sources like ATC, RxNorm, and UMLS.
 
 The primary key for a Drug is the `drugid` property. The value of this property is in the form "source:id". For 
 example: `RxNorm:2670` for codeine. We attempt to use RxNorm as the primary key for most drugs, but some CPIC drug 
@@ -172,7 +180,7 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/allele?genesymbol=eq.C
 
 To get the definition data for CYP2D6\*3 you must join the `allele_definition` to the table `allele_location_value` 
 which specifies the variants used to define that allele and then join that to `sequence_location` to get information on 
-the the locations (like dbSNP ID). 
+the locations (like dbSNP ID). 
 
 ```sql
 select d.genesymbol, d.name, sl.dbsnpid, alv.variantallele
@@ -232,8 +240,8 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/publication?guidelinei
 
 ### Recommendation
 
-- table: `recommendation`
-- API endpoint: `/recommendation`
+- tables: `recommendation`
+- API endpoints: `/recommendation`
 
 The recommendation table contains implications, recommendations, comments, and other information published in CPIC 
 guidelines (typically, "Table 2" of the guideline publication). The rows in this table will reference the guideline 
@@ -256,7 +264,7 @@ the 'gene' table.
 Phenotype lookup maps a pair of allele functions to a metabolizer phenotype (e.g. "Poor Metabolizer"). This is 
 represented in the `phenotypes` column. Activity score maps pairs of allele functions to numerical descriptions instead 
 of a "metabolizer" text. This is represented in the `activityScore` column. Allele status indicates the presence of 
-particular alleles in a gene and does not use any indication of allele function or metabilization. This is indicated in 
+particular alleles in a gene and does not use any indication of allele function or metabolizer status. This is indicated in 
 the `allele_status` column.   
 
 This leads to a problem for guidelines that use more than one gene which have different lookup methods. You would have 
@@ -355,25 +363,27 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/diplotype?genesymbol=e
 
 ### Pair
 
-- table: `pair`
-- API endpoint: `/pair`
+- tables: `pair_view` and `pair`
+- API endpoints: `/pair_view` and `/pair`
 
-The `pair` table lists gene-drug pairs that are tracked by CPIC. Each pair is assinged a CPIC level and tracks 
-information about FDA drug label testing recommendations and PharmGKB clinical annotation levels. These paris can also 
-optionally be related to guidelines.
+The `pair` table lists gene-drug pairs that are tracked by CPIC. Each pair is assigned a CPIC level and tracks 
+information about FDA drug label testing recommendations and PharmGKB clinical annotation levels. Other properties of 
+the pair include the top PharmGKB clinical annotation level and the FDA PGx testing level annotated by PharmGKB. These 
+pairs can also optionally be related to guidelines.
 
-For example, here's how to query all "A"-level pairs with the drug name, which is not included in the pair table but 
-can be gathered by joining to the `drug` table.
+The `pair` table contains the raw data, but the `pair_view` view also includes helpful data like the drug name and the 
+guideline name. Most people will want to use the `pair_view` since it saves the work of joining to other tables.
+
+For example, here's how to query all "A"-level pairs.
 
 ```sql
-select d.name, * from pair p join drug d on p.drugid = d.drugid where level='A';
+select * from pair_view p where cpiclevel='A';
 ```
 
-Similar to the phenotype data view, the `gene_drug_pair` view can be queried from the API to make it easier to include 
-drug name to the `pair` table. Here's how you would do the previous SQL query on the API 
+And the equivalent API request 
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/gene_drug_pair?level=eq.A'
+curl --location --request GET 'https://api.cpicpgx.org/v1/pair_view?cpiclevel=eq.A'
 ```
 
 
