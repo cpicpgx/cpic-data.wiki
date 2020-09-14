@@ -313,20 +313,20 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/test_alert?drugid=eq.R
 - tables: `gene_phenotype` and `diplotype`
 - API endpoint: `/gene_phenotype` and `/diplotype`
 
-Gene phenotype information exists in the `gene_phenotype`, `phenotype_function`, and `phenotype_diplotype` tables. The 
+Gene phenotype information exists in the `gene_phenotype`, `phenotype_lookup`, and `phenotype_diplotype` tables. The 
 three tables represent the three levels of specificity for phenotypic information. A gene phenotype (e.g. "Poor Metabolizer") 
 found in the `gene_phenotype` table can be applicable to multiple function combinations or activity scores.
 
 The `gene_phenotype` table includes EHR priority and example consultation text, if it has been part of a published 
 guideline.
 
-The `phenotype_function` table tracks function combinations, activity scores, or allele presence that are assigned to 
-the phenotypes in `gene_phenotype`. For example, a row with two "No Function" alleles in the `phenotype_function` table 
+The `phenotype_lookup` table tracks function combinations, activity scores, or allele presence that are assigned to 
+the phenotypes in `gene_phenotype`. For example, a row with two "No Function" alleles in the `phenotype_lookup` table 
 may map to a "Poor Metabolizer" row in the `gene_phenotype` table.
 
 The `phenotype_diplotype` table takes it even further and maps the function pairs to specific diplotypes. For example, a 
 row for "CYP2C19 \*2/\*4" in the `phenotype_diplotype` table will map to two "No Function" alleles in the 
-`phenotype_function` table which will then map to a "Poor Metabolizer" phenotype in the `gene_phenotype` table.
+`phenotype_lookup` table which will then map to a "Poor Metabolizer" phenotype in the `gene_phenotype` table.
 
 For example, to see all possible phenotypes for CYP2C19
 
@@ -346,7 +346,7 @@ when one allele gets a score of "0" and one allele gets a score of "0.5".
 ```sql
 select g.genesymbol, g.phenotype, pf.*
 from gene_phenotype g
-    join phenotype_function pf on g.id = pf.phenotypeid
+    join phenotype_lookup pf on g.id = pf.phenotypeid
 where genesymbol='CYP2C9' and lookupkey='{"0": 1, "0.5": 1}';
 ```
 
