@@ -24,7 +24,7 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
   * [Publication](#publication)
   * [Recommendation](#recommendation)
   * [Test Alert](#test-alert)
-  * [Gene Phenotypes and Diplotypes](#gene-phenotypes-and-diplotypes)
+  * [Gene Phenotypes and Diplotypes](#gene-results-and-diplotypes)
   * [Pair](#pair)
   * [Allele Frequency](#allele-frequency)
 
@@ -308,52 +308,52 @@ The equivalent API call would be:
 curl --location --request GET 'https://api.cpicpgx.org/v1/test_alert?drugid=eq.RxNorm:121243&phenotype=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
 ```
 
-### Gene Phenotypes and Diplotypes
+### Gene Results and Diplotypes
 
-- tables: `gene_phenotype` and `diplotype`
-- API endpoint: `/gene_phenotype` and `/diplotype`
+- tables: `gene_result` and `diplotype`
+- API endpoint: `/gene_result` and `/diplotype`
 
-Gene phenotype information exists in the `gene_phenotype`, `phenotype_lookup`, and `phenotype_diplotype` tables. The 
-three tables represent the three levels of specificity for phenotypic information. A gene phenotype (e.g. "Poor Metabolizer") 
-found in the `gene_phenotype` table can be applicable to multiple function combinations or activity scores.
+Gene result information exists in the `gene_result`, `gene_result_lookup`, and `gene_result_diplotype` tables. The 
+three tables represent the three levels of specificity for result information. A gene result (e.g. "Poor Metabolizer") 
+found in the `gene_result` table can be applicable to multiple function combinations or activity scores.
 
-The `gene_phenotype` table includes EHR priority and example consultation text, if it has been part of a published 
+The `gene_result` table includes EHR priority and example consultation text, if it has been part of a published 
 guideline.
 
-The `phenotype_lookup` table tracks function combinations, activity scores, or allele presence that are assigned to 
-the phenotypes in `gene_phenotype`. For example, a row with two "No Function" alleles in the `phenotype_lookup` table 
-may map to a "Poor Metabolizer" row in the `gene_phenotype` table.
+The `gene_result_lookup` table tracks function combinations and activity scores that are assigned to 
+the result in `gene_result`. For example, a row with two "No Function" alleles in the `gene_result_lookup` table 
+may map to a "Poor Metabolizer" row in the `gene_result` table.
 
-The `phenotype_diplotype` table takes it even further and maps the function pairs to specific diplotypes. For example, a 
-row for "CYP2C19 \*2/\*4" in the `phenotype_diplotype` table will map to two "No Function" alleles in the 
-`phenotype_lookup` table which will then map to a "Poor Metabolizer" phenotype in the `gene_phenotype` table.
+The `gene_result_diplotype` table takes it even further and maps the function pairs to specific diplotypes. For example, a 
+row for "CYP2C19 \*2/\*4" in the `gene_result_diplotype` table will map to two "No Function" alleles in the 
+`gene_result_lookup` table which will then map to a "Poor Metabolizer" phenotype in the `gene_result` table.
 
 For example, to see all possible phenotypes for CYP2C19
 
 ```sql
-select * from gene_phenotype g where genesymbol='CYP2C19';
+select * from gene_result g where genesymbol='CYP2C19';
 ```
 
 The equivalent API call would be
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/gene_phenotype?genesymbol=eq.CYP2C19'
+curl --location --request GET 'https://api.cpicpgx.org/v1/gene_result?genesymbol=eq.CYP2C19'
 ```
 
-An example of looking up the phenotype by activity score instead of by function. This query finds the CYP2C19 phenotype 
+An example of looking up the result by activity score instead of by function. This query finds the CYP2C19 phenotype 
 when one allele gets a score of "0" and one allele gets a score of "0.5".  
 
 ```sql
-select g.genesymbol, g.phenotype, pf.*
-from gene_phenotype g
-    join phenotype_lookup pf on g.id = pf.phenotypeid
+select g.genesymbol, g.result, pf.*
+from gene_result g
+    join gene_result_lookup pf on g.id = pf.phenotypeid
 where genesymbol='CYP2C9' and lookupkey='{"0": 1, "0.5": 1}';
 ```
 
 The data that comes from joining these three tables together can be tricky to express via the API. The `diplotype` 
 view helps solve this problem. It's a pre-joined view of all three tables with a subset of the most relevant columns. 
-You can query by gene and diplotype to get the function information and phenotype information. This can be especially 
-useful when you have a diplotype and want to look up recommendation data which is keyed by phenotype.
+You can query by gene and diplotype to get the function information and result information. This can be especially 
+useful when you have a diplotype and want to look up recommendation data which is keyed by result.
 
 For example, here's how you would query for data on UGT1A1 \*27/\*80.
 
