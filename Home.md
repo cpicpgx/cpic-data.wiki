@@ -62,7 +62,9 @@ One method for getting CPIC data is through a RESTful API.
 The full, detailed API documentation is at [https://api.cpicpgx.org](https://api.cpicpgx.org).
 
 We also created a [collection of example API requests](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest) to 
-help you see some ways to use the API.
+help you see some ways to use the API. Postman includes example code for making API requests with popular languages like 
+Java, JavaScript, PHP, Python, and shell scripts. Postman does not include examples for R but you may want to try the 
+[httr R lib](https://httr.r-lib.org/articles/quickstart.html) for working with API data.
 
 This API is a [PostgREST API server](https://postgrest.org). This server provides many useful API features with minimal
 development time. It also strongly encourages documentation and logic to remain in the database instead of the API
