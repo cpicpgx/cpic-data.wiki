@@ -13,6 +13,7 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
 
 - [Overview](#overview)
   * [License & Citation](#license--citation)
+  * [Releases](#releases)
   * [Technical Overview](#technical-overview)
 - [Using the API](#using-the-api)
 - [Using the database exports](#using-the-database-exports)
@@ -24,7 +25,7 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
   * [Publication](#publication)
   * [Recommendation](#recommendation)
   * [Test Alert](#test-alert)
-  * [Gene Phenotypes and Diplotypes](#gene-results-and-diplotypes)
+  * [Gene Results and Diplotypes](#gene-results-and-diplotypes)
   * [Pair](#pair)
   * [Allele Frequency](#allele-frequency)
 
@@ -39,6 +40,19 @@ maintained by CPIC staff and subject to changes over time.
 ### License & Citation
 
 Information about [licensing and citation](https://cpicpgx.org/license/) can be found on the [main CPIC website](https://cpicpgx.org/license/).
+
+### Releases
+
+Releases can be found on the [GitHub Releases page](https://github.com/cpicpgx/cpic-data/releases). Use the GitHub 
+"Watch" feature if you want to be notified of releases (this will require a GitHub account). GitHub also supports an 
+[atom feed](https://github.com/cpicpgx/cpic-data/releases.atom) and a [JSON API endpoint](https://api.github.com/repos/cpicpgx/cpic-data/releases) for listing releases.
+
+The information in this DB and API are based on published CPIC guidelines. This means that __DB releases typically occur 
+shortly after CPIC guidelines are published.__ There may also be releases between guideline publications if CPIC curators 
+deem it necessary. __There is no guaranteed periodic release schedule__, data is released when new data is available.
+
+Information served by the API may have been changed since the most recent release. This usually occurs if small fixes 
+or content changes occur on existing guideline data. These changes will be included in the next release on GitHub.
 
 ### Technical Overview
 
