@@ -6,6 +6,7 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
 - [API - Quick Start Examples (Postman)](https://documenter.getpostman.com/view/1446428/Szt78VUJ?version=latest)
 - [API - Complete Documentation (OpenAPI Docs)](https://api.cpicpgx.org/)
 - [Database - Latest Export](https://github.com/cpicpgx/cpic-data/releases/latest)
+- [GitHub Issues for Quesions, Bugs, and Issues](https://github.com/cpicpgx/cpic-data/issues)
 
 ## Table of Contents
 
@@ -13,6 +14,7 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
 
 - [Overview](#overview)
   * [License & Citation](#license--citation)
+  * [Questions, Bugs, & Issues](#questions-bugs--issues)
   * [Releases](#releases)
   * [Technical Overview](#technical-overview)
 - [Using the API](#using-the-api)
@@ -40,6 +42,11 @@ maintained by CPIC staff and subject to changes over time.
 ### License & Citation
 
 Information about [licensing and citation](https://cpicpgx.org/license/) can be found on the [main CPIC website](https://cpicpgx.org/license/).
+
+### Questions, Bugs, & Issues
+
+Questions, bugs, & issues can be submitted to [GitHub Issues](https://github.com/cpicpgx/cpic-data/issues) or sent to 
+the general [CPIC contact email address](mailto:contact@cpicpgx.org).
 
 ### Releases
 
