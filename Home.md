@@ -19,6 +19,7 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
   * [Technical Overview](#technical-overview)
 - [Using the API](#using-the-api)
 - [Using the database exports](#using-the-database-exports)
+- [Should you use the database or the API?](#should-you-use-the-database-or-the-api)
 - [Data Models](#data-models)
   * [Gene](#gene)
   * [Drug](#drug)
@@ -116,6 +117,27 @@ gzip -c -d cpic_db_export.sql.gz | psql your_db_name
 ```
 
 You can create a new database to hold this data with the `createdb` command or import it into an existing database.
+
+
+## Should you use the database or the API?
+
+Now that you know about the database and the API you may ask yourself which one you should use. The answer depends on 
+what you intend to do with the data.
+
+The API may be right for you if you meet any of the following criteria:
+- you are only interested in one particular type of CPIC data (e.g. example test alerts)
+- you have few queries that you run infrequently (e.g. once a day or less)
+- you want to consume JSON data 
+- you accept that the response may change shape if a new version has been released
+
+The database may be right for you if you meet any of the following criteria:
+- you want a complete and consistent point-in-time snapshot of the entire CPIC database
+- you run multiple queries many times a day, especially complex queries (e.g. 10 queries a second)
+- you want to work with tabular data and have more fine-grained control of response format
+- you want control over when you update to the newest version of the CPIC database
+
+In either case it is imperative that you have a plan for integrating updates to the CPIC database. Important content can 
+be added or corrected in each release. Have a system for replacing any CPIC data you have imported into your system.
 
 
 ## Data Models
