@@ -328,7 +328,7 @@ select * from recommendation where lookupKey='{"CYP2C19": "Poor Metabolizer"}' a
 The equivalent API call would be:
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=eq.RxNorm:121243&lookupKey=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
+curl --location --request GET 'https://api.cpicpgx.org/v1/recommendation?drugid=eq.RxNorm:121243&lookupkey=cs.%7B%22CYP2C19%22%3A%20%22Poor%20Metabolizer%22%7D&population=eq.pediatrics'
 ```
 
 ### Test Alert
@@ -350,7 +350,7 @@ select * from test_alert where phenotype='{"CYP2C19": "Poor Metabolizer"}' and d
 The equivalent API call would be:
 
 ```shell script
-curl --location --request GET 'https://api.cpicpgx.org/v1/test_alert?drugid=eq.RxNorm:121243&phenotype=cs.{%22CYP2C19%22:%20%22Poor%20Metabolizer%22}&population=eq.pediatrics'
+curl --location --request GET 'https://api.cpicpgx.org/v1/test_alert?drugid=eq.RxNorm:121243&phenotype=cs.%7B%22CYP2C19%22%3A%20%22Poor%20Metabolizer%22%7D&population=eq.pediatrics'
 ```
 
 ### Gene Results and Diplotypes
