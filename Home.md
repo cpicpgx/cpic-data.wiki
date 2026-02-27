@@ -412,8 +412,7 @@ curl --location --request GET 'https://api.cpicpgx.org/v1/diplotype?genesymbol=e
 - API endpoints: `/pair_view` and `/pair`
 
 The `pair` table lists gene-drug pairs that are tracked by CPIC. Each pair is assigned a CPIC level and tracks 
-information about FDA drug label testing recommendations and PharmGKB clinical annotation levels. Other properties of 
-the pair include the top PharmGKB clinical annotation level and the FDA PGx testing level annotated by PharmGKB. These 
+information about FDA drug label testing recommendations and the top ClinPGx summary annotation levels. These 
 pairs can also optionally be related to guidelines.
 
 The `pair` table contains the raw data, but the `pair_view` view also includes helpful data like the drug name and the 
