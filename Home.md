@@ -1,5 +1,5 @@
 Welcome to the CPIC Data repository. This document contains details about the components that comprise the [Clinical 
-Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database.
+Pharmacogenetics Implementation Consortium (CPIC)](https://www.clinpgx.org/cpic) database.
 
 ## Quick Links
 
@@ -37,17 +37,17 @@ Pharmacogenetics Implementation Consortium (CPIC)](https://cpicpgx.org) database
 ## Overview
 
 This is a relational database of peer-reviewed, evidence-based, and detailed gene/drug clinical practice guidelines 
-sourced from [CPIC guideline publications](https://cpicpgx.org/guidelines/) and related sources. This information is 
+sourced from [CPIC guideline publications](https://www.clinpgx.org/cpic/guidelines/) and related sources. This information is 
 maintained by CPIC staff and subject to changes over time.
 
 ### License & Citation
 
-Information about [licensing and citation](https://cpicpgx.org/license/) can be found on the [main CPIC website](https://cpicpgx.org/license/).
+Information about [licensing and citation](https://www.clinpgx.org/page/dataUsagePolicy/) can be found on [the ClinPGx website](https://www.clinpgx.org/).
 
 ### Questions, Bugs, & Issues
 
 Questions, bugs, & issues can be submitted to [GitHub Issues](https://github.com/cpicpgx/cpic-data/issues) or sent to 
-the general [CPIC contact email address](mailto:contact@cpicpgx.org).
+the general [ClinPGx contact email address](mailto:feedback@clinpgx.org).
 
 ### Releases
 
